@@ -1,10 +1,10 @@
 use crate::ast::compilation::context::Context;
 use crate::ast::compilation::{Compilable, ConstCompilable, ConstContext};
 use crate::ast::expression::optimize::OptimizeExpression;
-use crate::ast::{CeriumType, Expression};
+use crate::ast::{Expression, PraseodymiumType};
 use crate::error::{CompilerResult, UnparseableNumber};
 use crate::ranged::Ranged;
-use chasm_ir::{Operand, inst};
+use ir::{Operand, inst};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ConstantValue {
@@ -20,30 +20,31 @@ pub enum RawConstantValue {
 }
 
 impl ConstantValue {
-    fn parse(&self) -> CompilerResult<(u16, CeriumType)> {
+    fn parse(&self) -> CompilerResult<(u16, PraseodymiumType)> {
         let (range, raw_constant) = self.value.clone();
 
         match raw_constant {
-            RawConstantValue::Boolean(boolean) => Ok((boolean as u16, CeriumType::Bool)),
-            RawConstantValue::Nullptr => {
-                Ok((0, CeriumType::Reference(Box::new(CeriumType::Undefined(1)))))
-            }
-            RawConstantValue::Character(c) => Ok((c as u16, CeriumType::Char)),
+            RawConstantValue::Boolean(boolean) => Ok((boolean as u16, PraseodymiumType::Bool)),
+            RawConstantValue::Nullptr => Ok((
+                0,
+                PraseodymiumType::Reference(Box::new(PraseodymiumType::Undefined(1))),
+            )),
+            RawConstantValue::Character(c) => Ok((c as u16, PraseodymiumType::Char)),
             RawConstantValue::Number(number) if number.contains('.') => number
                 .parse::<f16>()
-                .map(|f| (f.to_bits(), CeriumType::F16))
+                .map(|f| (f.to_bits(), PraseodymiumType::F16))
                 .map_err(|_| UnparseableNumber { number, range }.into()),
             RawConstantValue::Number(number)
                 if number.starts_with('-') || number.starts_with('+') =>
             {
                 number
                     .parse::<i16>()
-                    .map(|i| (i as u16, CeriumType::I16))
+                    .map(|i| (i as u16, PraseodymiumType::I16))
                     .map_err(|_| UnparseableNumber { number, range }.into())
             }
             RawConstantValue::Number(number) => number
                 .parse::<u16>()
-                .map(|u| (u, CeriumType::U16))
+                .map(|u| (u, PraseodymiumType::U16))
                 .map_err(|_| UnparseableNumber { number, range }.into()),
         }
     }
@@ -53,7 +54,7 @@ impl Compilable for ConstantValue {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         let (val, ty) = self.parse()?;
         then(&Operand::Constant(val), &ty, ctx)
@@ -62,7 +63,7 @@ impl Compilable for ConstantValue {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         ctx.scope(|ctx| {
             let (val, ty) = self.parse()?;
@@ -77,7 +78,11 @@ impl Compilable for ConstantValue {
         Ok(())
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         let (val, ty) = self.parse()?;
         ctx.push_inst(inst!(Mov, op operand.clone(), val val));
         Ok(ty)
@@ -85,7 +90,10 @@ impl Compilable for ConstantValue {
 }
 
 impl ConstCompilable for ConstantValue {
-    fn compile_const(&self, _ctx: &mut ConstContext) -> CompilerResult<(Operand, CeriumType)> {
+    fn compile_const(
+        &self,
+        _ctx: &mut ConstContext,
+    ) -> CompilerResult<(Operand, PraseodymiumType)> {
         self.parse()
             .map(|(val, r#type)| (Operand::Constant(val), r#type))
     }

@@ -1,4 +1,4 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::error::{CompilerError, FormatError};
 use crate::ranged::Ranged;
 use std::borrow::Cow;
@@ -6,8 +6,8 @@ use std::ops::RangeInclusive;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct IncompatibleBitwiseOperationTypes {
-    pub lhs: Ranged<CeriumType>,
-    pub rhs: Ranged<CeriumType>,
+    pub lhs: Ranged<PraseodymiumType>,
+    pub rhs: Ranged<PraseodymiumType>,
 }
 
 impl From<IncompatibleBitwiseOperationTypes> for CompilerError {

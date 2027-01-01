@@ -1,11 +1,11 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::Expression;
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
 use crate::error::{CompilerResult, IncompatibleTypes};
 use crate::ranged::Ranged;
-use chasm_ir::{Instruction, Operand, inst};
+use ir::{Instruction, Operand, inst};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct GenericOperation {
@@ -32,7 +32,7 @@ impl Compilable for GenericOperation {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.compile_mut(ctx, then)
     }
@@ -40,7 +40,7 @@ impl Compilable for GenericOperation {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         ctx.scope(|ctx| {
             self.lhs.1.compile_mut(ctx, &mut |lhs_op, lhs_type, ctx| {
@@ -66,7 +66,11 @@ impl Compilable for GenericOperation {
         ctx.scope(|ctx| self.rhs.1.compile_unit(ctx))
     }
 
-    fn compile_into(&self, ctx: &mut Context, lhs_op: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        lhs_op: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         let lhs_type = self.lhs.1.compile_into(ctx, lhs_op)?;
         ctx.scope(|ctx| {
             self.rhs.1.compile(ctx, &mut |rhs_op, rhs_type, ctx| {
@@ -89,11 +93,11 @@ impl Compilable for GenericOperation {
 
 fn generate_inst_for(
     operator: GenericOperator,
-    lhs: (Operand, &CeriumType),
-    rhs: (Operand, &CeriumType),
+    lhs: (Operand, &PraseodymiumType),
+    rhs: (Operand, &PraseodymiumType),
 ) -> Option<Instruction> {
-    use CeriumType as T;
     use GenericOperator as O;
+    use PraseodymiumType as T;
 
     match (operator, lhs.1, rhs.1) {
         (O::Add, T::F16, T::F16) => Some(inst!(Fadd, op lhs.0, op rhs.0)),

@@ -1,10 +1,10 @@
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
-use crate::ast::{CeriumType, Expression};
+use crate::ast::{Expression, PraseodymiumType};
 use crate::error::{CompilerResult, IndexMustBeInteger, ValueNotDereferenceable};
 use crate::ranged::Ranged;
-use chasm_ir::{Operand, inst};
+use ir::{Operand, inst};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ArrayIndexation {
@@ -16,7 +16,7 @@ impl Compilable for ArrayIndexation {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.compile_mut(ctx, then)
     }
@@ -24,17 +24,17 @@ impl Compilable for ArrayIndexation {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.array.1.compile_mut(ctx, &mut |arr_op, arr_type, ctx| {
-            let CeriumType::Reference(inner_type) = arr_type else {
+            let PraseodymiumType::Reference(inner_type) = arr_type else {
                 Err(ValueNotDereferenceable {
                     range: self.array.0.clone(),
                     r#type: arr_type.clone(),
                 })?
             };
             self.index.1.compile(ctx, &mut |idx_op, idx_type, ctx| {
-                let (CeriumType::I16 | CeriumType::U16) = idx_type else {
+                let (PraseodymiumType::I16 | PraseodymiumType::U16) = idx_type else {
                     Err(IndexMustBeInteger {
                         range: self.index.0.clone(),
                         encountered: idx_type.clone(),
@@ -52,16 +52,20 @@ impl Compilable for ArrayIndexation {
         self.index.1.compile_unit(ctx)
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         let array_type = self.array.1.compile_into(ctx, operand)?;
-        let CeriumType::Reference(inner_type) = array_type else {
+        let PraseodymiumType::Reference(inner_type) = array_type else {
             Err(ValueNotDereferenceable {
                 range: self.array.0.clone(),
                 r#type: array_type,
             })?
         };
         self.index.1.compile(ctx, &mut |op, r#type, ctx| {
-            let (CeriumType::I16 | CeriumType::U16) = r#type else {
+            let (PraseodymiumType::I16 | PraseodymiumType::U16) = r#type else {
                 Err(IndexMustBeInteger {
                     range: self.index.0.clone(),
                     encountered: r#type.clone(),

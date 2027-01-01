@@ -1,40 +1,40 @@
 use crate::ast::compilation::context::Context;
 use crate::ast::compilation::{Compilable, ConstCompilable, ConstContext};
 use crate::ast::optimize::{OptimizeExpression, OptimizeRangedExpression};
-use crate::ast::{CeriumType, Expression, Qualifier};
+use crate::ast::{PraseodymiumType, Expression, Qualifier};
 use crate::error::{CompilerResult, InvalidGenericAmount, InvalidTurbofishType};
 use crate::ranged::Ranged;
-use chasm_ir::Operand;
+use ir::Operand;
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Turbofish {
-    pub generics: Ranged<Vec<Ranged<CeriumType>>>,
+    pub generics: Ranged<Vec<Ranged<PraseodymiumType>>>,
     pub value: Ranged<Expression>,
 }
 
-fn map_type(original: CeriumType, map: &HashMap<&Qualifier, &CeriumType>) -> CeriumType {
+fn map_type(original: PraseodymiumType, map: &HashMap<&Qualifier, &PraseodymiumType>) -> PraseodymiumType {
     match original {
-        CeriumType::Struct(ref name) => match map.get(&name) {
+        PraseodymiumType::Struct(ref name) => match map.get(&name) {
             Some(r#type) => (*r#type).clone(),
             None => original,
         },
-        CeriumType::Function(param_types, return_type) => {
+        PraseodymiumType::Function(param_types, return_type) => {
             let param_types = param_types.into_iter().map(|p| map_type(p, map)).collect();
             let return_type = return_type.map(|r#type| Box::new(map_type(*r#type, map)));
-            CeriumType::Function(param_types, return_type)
+            PraseodymiumType::Function(param_types, return_type)
         }
-        CeriumType::Reference(box inner) => CeriumType::Reference(Box::new(map_type(inner, map))),
-        CeriumType::GenericFunction(_, _, _) => todo!(""),
+        PraseodymiumType::Reference(box inner) => PraseodymiumType::Reference(Box::new(map_type(inner, map))),
+        PraseodymiumType::GenericFunction(_, _, _) => todo!(""),
         _ => original,
     }
 }
 
 fn apply_turbofish(
-    generic_type: Ranged<&CeriumType>,
-    generics: &Ranged<Vec<Ranged<CeriumType>>>,
-) -> CompilerResult<CeriumType> {
-    let CeriumType::Reference(box CeriumType::GenericFunction(
+    generic_type: Ranged<&PraseodymiumType>,
+    generics: &Ranged<Vec<Ranged<PraseodymiumType>>>,
+) -> CompilerResult<PraseodymiumType> {
+    let PraseodymiumType::Reference(box PraseodymiumType::GenericFunction(
         generic_names,
         function_params,
         function_result,
@@ -61,7 +61,7 @@ fn apply_turbofish(
         .map(|name| map_type(name.clone(), &map))
         .collect::<Vec<_>>();
     let function_result = function_result.as_ref().map(|function_result| Box::new(map_type(function_result.as_ref().clone(), &map)));
-    Ok(CeriumType::Reference(Box::new(CeriumType::Function(
+    Ok(PraseodymiumType::Reference(Box::new(PraseodymiumType::Function(
         function_params,
         function_result,
     ))))
@@ -71,7 +71,7 @@ impl Compilable for Turbofish {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.value.compile(ctx, &mut |op, r#type, ctx| {
             let r#type = apply_turbofish((self.value.0.clone(), r#type), &self.generics)?;
@@ -82,7 +82,7 @@ impl Compilable for Turbofish {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.value.compile_mut(ctx, &mut |op, r#type, ctx| {
             let r#type = apply_turbofish((self.value.0.clone(), r#type), &self.generics)?;
@@ -94,7 +94,7 @@ impl Compilable for Turbofish {
         self.value.compile_unit(ctx)
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<PraseodymiumType> {
         let result = self.value.compile_into(ctx, operand)?;
         let result = apply_turbofish((self.value.0.clone(), &result), &self.generics)?;
         Ok(result)
@@ -102,7 +102,7 @@ impl Compilable for Turbofish {
 }
 
 impl ConstCompilable for Turbofish {
-    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, CeriumType)> {
+    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, PraseodymiumType)> {
         todo!()
     }
 }

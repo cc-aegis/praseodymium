@@ -3,7 +3,7 @@ mod expression;
 mod macros;
 mod multi_peek;
 
-use crate::ast::{CeriumType, Qualifier, Script};
+use crate::ast::{PraseodymiumType, Qualifier, Script};
 use crate::error::{CompilerError, CompilerResult, UnexpectedTokenError};
 use crate::lexer::Lexer;
 use crate::parser::multi_peek::{IntoMultiPeek, MultiPeek};
@@ -53,17 +53,17 @@ impl<'a> Parser<'a> {
         Ok((start..=end, Qualifier::new(scopes)))
     }
 
-    fn parse_type(&mut self) -> CompilerResult<Ranged<CeriumType>> {
+    fn parse_type(&mut self) -> CompilerResult<Ranged<PraseodymiumType>> {
         if matches!(self.lexer.peek(), Some(Ok((_, Token::Ident(_))))) {
             let (range, name) = self.parse_qualifier()?;
-            return Ok((range, CeriumType::Struct(name)));
+            return Ok((range, PraseodymiumType::Struct(name)));
         }
         match expect_token!(self.lexer, token, token)? {
-            (range, Token::I16) => Ok((range, CeriumType::I16)),
-            (range, Token::U16) => Ok((range, CeriumType::U16)),
-            (range, Token::F16) => Ok((range, CeriumType::F16)),
-            (range, Token::Bool) => Ok((range, CeriumType::Bool)),
-            (range, Token::Char) => Ok((range, CeriumType::Char)),
+            (range, Token::I16) => Ok((range, PraseodymiumType::I16)),
+            (range, Token::U16) => Ok((range, PraseodymiumType::U16)),
+            (range, Token::F16) => Ok((range, PraseodymiumType::F16)),
+            (range, Token::Bool) => Ok((range, PraseodymiumType::Bool)),
+            (range, Token::Char) => Ok((range, PraseodymiumType::Char)),
             (mut range, Token::Any) => {
                 let size = if next_matches!(self.lexer, Token::LBracket) {
                     let size = expect_token!(self.lexer, (sub_range, Token::Number(ident)), {
@@ -78,7 +78,7 @@ impl<'a> Parser<'a> {
                 } else {
                     1
                 };
-                Ok((range, CeriumType::Any(size)))
+                Ok((range, PraseodymiumType::Any(size)))
             }
             (mut range, Token::Undefined) => {
                 let size = if next_matches!(self.lexer, Token::LBracket) {
@@ -94,13 +94,13 @@ impl<'a> Parser<'a> {
                 } else {
                     1
                 };
-                Ok((range, CeriumType::Undefined(size)))
+                Ok((range, PraseodymiumType::Undefined(size)))
             }
             (start_range, Token::Ampersand) => {
                 let (end_range, inner_type) = self.parse_type()?;
                 Ok((
                     *start_range.start()..=*end_range.end(),
-                    CeriumType::Reference(Box::new(inner_type)),
+                    PraseodymiumType::Reference(Box::new(inner_type)),
                 ))
             }
             // TODO: refactor ts
@@ -139,9 +139,9 @@ impl<'a> Parser<'a> {
                 Ok((
                     *start_range.start()..=end,
                     if generics.is_empty() {
-                        CeriumType::Function(param_types, return_type)
+                        PraseodymiumType::Function(param_types, return_type)
                     } else {
-                        CeriumType::GenericFunction(generics, param_types, return_type)
+                        PraseodymiumType::GenericFunction(generics, param_types, return_type)
                     },
                 ))
             }

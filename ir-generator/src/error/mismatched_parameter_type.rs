@@ -1,4 +1,4 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::error::{CompilerError, FormatError};
 use std::borrow::Cow;
 use std::ops::RangeInclusive;
@@ -6,8 +6,8 @@ use std::ops::RangeInclusive;
 #[derive(Clone, Debug, PartialEq)]
 pub struct MismatchedParameterType {
     pub parameter: RangeInclusive<usize>,
-    pub expected: CeriumType,
-    pub supplied: CeriumType,
+    pub expected: PraseodymiumType,
+    pub supplied: PraseodymiumType,
 }
 
 impl From<MismatchedParameterType> for CompilerError {

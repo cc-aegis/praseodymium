@@ -1,4 +1,4 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::error::{CompilerError, FormatError};
 use crate::ranged::Ranged;
 use std::borrow::Cow;
@@ -6,8 +6,8 @@ use std::ops::RangeInclusive;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct MismatchedAssignmentType {
-    pub destination: Ranged<CeriumType>,
-    pub source: Ranged<CeriumType>,
+    pub destination: Ranged<PraseodymiumType>,
+    pub source: Ranged<PraseodymiumType>,
 }
 
 impl From<MismatchedAssignmentType> for CompilerError {

@@ -1,10 +1,12 @@
+[workspace]
+members = ["ir-generator", "ir", "backend", "amine-asm"]
+
 [package]
-name = "cerium"
+name = "praseodymium"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-chasm-ir = { git = "https://github.com/CeriumProject/chasm-ir.git" }
-chasm-amine-backend = { git = "https://github.com/CeriumProject/chasm-amine-backend.git" }
+backend = { path = "backend" }
 ir-generator = { path = "ir-generator" }
 clipboard = "0.5.0"

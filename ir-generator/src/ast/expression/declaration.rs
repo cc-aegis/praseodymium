@@ -1,4 +1,4 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::Expression;
@@ -7,12 +7,12 @@ use crate::ast::qualifier::Qualifier;
 use crate::error::{CompilerResult, MismatchedAssignmentType};
 use crate::ranged::Ranged;
 use crate::unprocessable_unit;
-use chasm_ir::Operand;
+use ir::Operand;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Declaration {
     pub name: Ranged<Qualifier>,
-    pub r#type: Option<Ranged<CeriumType>>,
+    pub r#type: Option<Ranged<PraseodymiumType>>,
     pub value: Ranged<Expression>,
 }
 
@@ -20,7 +20,7 @@ impl Compilable for Declaration {
     fn compile(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         unprocessable_unit!()
     }
@@ -28,7 +28,7 @@ impl Compilable for Declaration {
     fn compile_mut(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         unprocessable_unit!()
     }
@@ -37,7 +37,7 @@ impl Compilable for Declaration {
         // placeholder
         let initial_type = match &self.r#type {
             Some(r#type) => r#type.1.clone(),
-            None => CeriumType::Any(1),
+            None => PraseodymiumType::Any(1),
         };
         let op = ctx.push_var(self.name.1.clone(), initial_type.clone());
 
@@ -54,7 +54,11 @@ impl Compilable for Declaration {
         Ok(())
     }
 
-    fn compile_into(&self, _ctx: &mut Context, _operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        _ctx: &mut Context,
+        _operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         unprocessable_unit!()
     }
 }

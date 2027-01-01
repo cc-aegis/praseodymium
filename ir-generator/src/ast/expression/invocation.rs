@@ -1,13 +1,13 @@
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
-use crate::ast::{CeriumType, Expression, Qualifier};
+use crate::ast::{Expression, PraseodymiumType, Qualifier};
 use crate::error::{
     CompilerResult, InvalidParameterAmount, MismatchedParameterType, ValueNotInvocable,
 };
 use crate::ranged::Ranged;
 use crate::unprocessable_unit;
-use chasm_ir::{Instruction, Operand, inst};
+use ir::{Instruction, Operand, inst};
 use std::collections::HashMap;
 use std::mem::MaybeUninit;
 
@@ -18,12 +18,12 @@ pub struct Invocation {
 }
 
 impl Invocation {
-    fn compile_params(&self, ctx: &mut Context) -> CompilerResult<Vec<Ranged<CeriumType>>> {
+    fn compile_params(&self, ctx: &mut Context) -> CompilerResult<Vec<Ranged<PraseodymiumType>>> {
         self.parameters
             .iter()
             .map(|(range, parameter)| {
                 let uuid = ctx.uuid();
-                let op = ctx.push_param(uuid.clone(), CeriumType::I16); // placeholder type
+                let op = ctx.push_param(uuid.clone(), PraseodymiumType::I16); // placeholder type
                 let r#type = parameter.compile_into(ctx, &op)?;
                 ctx.change_type(&Qualifier::short(uuid), r#type.clone());
                 Ok((range.clone(), r#type))
@@ -36,7 +36,7 @@ impl Compilable for Invocation {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.compile_mut(ctx, then)
     }
@@ -44,7 +44,7 @@ impl Compilable for Invocation {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         let mut result_type = MaybeUninit::uninit();
         let offset = ctx.scope(|ctx| {
@@ -94,7 +94,11 @@ impl Compilable for Invocation {
         })
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         ctx.scope(|ctx| {
             let param_types = self.compile_params(ctx)?;
             let mut outer_result_type = MaybeUninit::uninit();
@@ -118,13 +122,13 @@ impl Compilable for Invocation {
 }
 
 fn check_parameter_types(
-    param_types: &[Ranged<CeriumType>],
-    function_type: Ranged<&CeriumType>,
-    structs: &HashMap<Qualifier, Vec<(Qualifier, CeriumType)>>,
-) -> CompilerResult<Option<CeriumType>> {
+    param_types: &[Ranged<PraseodymiumType>],
+    function_type: Ranged<&PraseodymiumType>,
+    structs: &HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>>,
+) -> CompilerResult<Option<PraseodymiumType>> {
     match function_type {
-        (range, CeriumType::Reference(inner)) => {
-            let CeriumType::Function(parameters, result) = inner.as_ref() else {
+        (range, PraseodymiumType::Reference(inner)) => {
+            let PraseodymiumType::Function(parameters, result) = inner.as_ref() else {
                 Err(ValueNotInvocable {
                     range,
                     r#type: inner.as_ref().clone(),

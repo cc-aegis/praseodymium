@@ -1,23 +1,23 @@
 use crate::ast::compilation::{ConstCompilable, ConstContext};
 use crate::ast::optimize::OptimizeRangedExpression;
-use crate::ast::{CeriumType, Expression, Qualifier};
+use crate::ast::{Expression, PraseodymiumType, Qualifier};
 use crate::error::{CompilerResult, MismatchedAssignmentType};
 use crate::ranged::Ranged;
-use chasm_ir::{Instruction, Section};
+use ir::{Instruction, Section};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Constant {
     pub name: Ranged<Qualifier>,
-    pub r#type: Ranged<CeriumType>,
+    pub r#type: Ranged<PraseodymiumType>,
     pub value: Ranged<Expression>,
 }
 
 impl Constant {
     pub fn compile(
         &self,
-        globals: &HashMap<Qualifier, CeriumType>,
-        structs: &HashMap<Qualifier, Vec<(Qualifier, CeriumType)>>,
+        globals: &HashMap<Qualifier, PraseodymiumType>,
+        structs: &HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>>,
     ) -> CompilerResult<Vec<Section>> {
         let mut ctx = ConstContext::new(globals.clone(), structs);
         let (op, r#type) = self.value.1.compile_const(&mut ctx)?;

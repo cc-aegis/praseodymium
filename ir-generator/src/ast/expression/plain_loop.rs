@@ -1,11 +1,11 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::Expression;
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
 use crate::error::{CompilerResult, UnprocessableUnit};
 use crate::ranged::Ranged;
-use chasm_ir::{Instruction, Operand, inst};
+use ir::{Instruction, Operand, inst};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Loop {
@@ -17,7 +17,7 @@ impl Compilable for Loop {
     fn compile(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         Err(UnprocessableUnit {
             range: self.body.0.clone(),
@@ -27,7 +27,7 @@ impl Compilable for Loop {
     fn compile_mut(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         Err(UnprocessableUnit {
             range: self.body.0.clone(),
@@ -44,7 +44,11 @@ impl Compilable for Loop {
         })
     }
 
-    fn compile_into(&self, _ctx: &mut Context, _operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        _ctx: &mut Context,
+        _operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         Err(UnprocessableUnit {
             range: self.body.0.clone(),
         })?

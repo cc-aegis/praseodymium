@@ -1,23 +1,23 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::ast::compilation::context::Context;
 use crate::ast::compilation::{Compilable, ConstCompilable, ConstContext};
 use crate::ast::expression::Expression;
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
 use crate::error::{CompilerResult, TypeAliasHasDifferentSize};
 use crate::ranged::Ranged;
-use chasm_ir::Operand;
+use ir::Operand;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct TypeAlias {
     pub value: Ranged<Expression>,
-    pub r#type: Ranged<CeriumType>,
+    pub r#type: Ranged<PraseodymiumType>,
 }
 
 impl Compilable for TypeAlias {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.value.1.compile(ctx, &mut |op, prev_type, ctx| {
             let new_type = &self.r#type.1;
@@ -34,7 +34,7 @@ impl Compilable for TypeAlias {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.value.1.compile_mut(ctx, &mut |op, prev_type, ctx| {
             let new_type = &self.r#type.1;
@@ -52,7 +52,11 @@ impl Compilable for TypeAlias {
         self.value.1.compile_unit(ctx)
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         let prev_type = self.value.1.compile_into(ctx, operand)?;
         let new_type = self.r#type.1.clone();
         if prev_type.size(ctx.structs()) != new_type.size(ctx.structs()) {
@@ -66,7 +70,7 @@ impl Compilable for TypeAlias {
 }
 
 impl ConstCompilable for TypeAlias {
-    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, CeriumType)> {
+    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, PraseodymiumType)> {
         let (op, _) = self.value.1.compile_const(ctx)?;
         Ok((op, self.r#type.1.clone()))
     }

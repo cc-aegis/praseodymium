@@ -1,4 +1,4 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::error::{CompilerError, FormatError};
 use std::borrow::Cow;
 use std::ops::RangeInclusive;
@@ -6,7 +6,7 @@ use std::ops::RangeInclusive;
 #[derive(Clone, Debug, PartialEq)]
 pub struct ConditionMustBeBool {
     pub condition_range: RangeInclusive<usize>,
-    pub encountered_type: CeriumType,
+    pub encountered_type: PraseodymiumType,
 }
 
 impl From<ConditionMustBeBool> for CompilerError {

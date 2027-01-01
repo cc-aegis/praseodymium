@@ -1,23 +1,23 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::Expression;
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
 use crate::error::{CannotCastType, CompilerResult};
 use crate::ranged::Ranged;
-use chasm_ir::{Instruction, Operand, TwoOpOpcode};
+use ir::{Instruction, Operand, TwoOpOpcode};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct TypeCast {
     pub value: Ranged<Expression>,
-    pub r#type: Ranged<CeriumType>,
+    pub r#type: Ranged<PraseodymiumType>,
 }
 
 impl Compilable for TypeCast {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.compile_mut(ctx, then)
     }
@@ -25,7 +25,7 @@ impl Compilable for TypeCast {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.value.1.compile_mut(ctx, &mut |op, r#type, ctx| {
             let opcode = opcode(r#type, &self.r#type.1).ok_or_else(|| CannotCastType {
@@ -41,7 +41,11 @@ impl Compilable for TypeCast {
         self.value.1.compile_unit(ctx)
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         self.value.1.compile(ctx, &mut |op, r#type, ctx| {
             let opcode = opcode(r#type, &self.r#type.1).ok_or_else(|| CannotCastType {
                 from: (self.value.0.clone(), r#type.clone()),
@@ -54,15 +58,15 @@ impl Compilable for TypeCast {
     }
 }
 
-fn opcode(from: &CeriumType, to: &CeriumType) -> Option<TwoOpOpcode> {
+fn opcode(from: &PraseodymiumType, to: &PraseodymiumType) -> Option<TwoOpOpcode> {
     match (from, to) {
         (from, to) if from == to => Some(TwoOpOpcode::Mov),
-        (CeriumType::I16, CeriumType::F16) => Some(TwoOpOpcode::Itof),
-        (CeriumType::U16, CeriumType::F16) => Some(TwoOpOpcode::Utof),
-        (CeriumType::F16, CeriumType::I16) => Some(TwoOpOpcode::Ftoi),
-        (CeriumType::F16, CeriumType::U16) => Some(TwoOpOpcode::Ftou),
-        (CeriumType::I16, CeriumType::U16) => Some(TwoOpOpcode::Mov),
-        (CeriumType::U16, CeriumType::I16) => Some(TwoOpOpcode::Mov),
+        (PraseodymiumType::I16, PraseodymiumType::F16) => Some(TwoOpOpcode::Itof),
+        (PraseodymiumType::U16, PraseodymiumType::F16) => Some(TwoOpOpcode::Utof),
+        (PraseodymiumType::F16, PraseodymiumType::I16) => Some(TwoOpOpcode::Ftoi),
+        (PraseodymiumType::F16, PraseodymiumType::U16) => Some(TwoOpOpcode::Ftou),
+        (PraseodymiumType::I16, PraseodymiumType::U16) => Some(TwoOpOpcode::Mov),
+        (PraseodymiumType::U16, PraseodymiumType::I16) => Some(TwoOpOpcode::Mov),
         _ => None,
     }
 }

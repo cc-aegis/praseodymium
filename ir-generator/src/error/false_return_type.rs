@@ -1,4 +1,4 @@
-use crate::ast::{CeriumType, Qualifier};
+use crate::ast::{PraseodymiumType, Qualifier};
 use crate::error::{CompilerError, FormatError};
 use crate::ranged::Ranged;
 use std::borrow::Cow;
@@ -7,8 +7,8 @@ use std::ops::RangeInclusive;
 #[derive(Clone, Debug, PartialEq)]
 pub struct FalseReturnType {
     pub function: Ranged<Qualifier>,
-    pub expected: Option<Ranged<CeriumType>>,
-    pub actual: Option<Ranged<CeriumType>>,
+    pub expected: Option<Ranged<PraseodymiumType>>,
+    pub actual: Option<Ranged<PraseodymiumType>>,
 }
 
 impl From<FalseReturnType> for CompilerError {

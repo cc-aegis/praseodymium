@@ -1,10 +1,10 @@
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
-use crate::ast::{CeriumType, Expression};
+use crate::ast::{Expression, PraseodymiumType};
 use crate::error::{CompilerResult, ValueNotDereferenceable};
 use crate::ranged::Ranged;
-use chasm_ir::{Operand, inst};
+use ir::{Operand, inst};
 use std::mem::MaybeUninit;
 use std::ops::RangeInclusive;
 
@@ -17,7 +17,7 @@ impl Compilable for Dereference {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.compile_mut(ctx, then)
     }
@@ -25,7 +25,7 @@ impl Compilable for Dereference {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.inner.1.compile(ctx, &mut |src, ty, ctx| {
             ctx.scope(|ctx| {
@@ -42,8 +42,12 @@ impl Compilable for Dereference {
         self.inner.1.compile_unit(ctx)
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
-        let mut result = MaybeUninit::<CeriumType>::uninit();
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
+        let mut result = MaybeUninit::<PraseodymiumType>::uninit();
         self.inner.1.compile(ctx, &mut |src, ty, ctx| {
             result = MaybeUninit::new(deref_type(self.inner.0.clone(), ty)?);
             ctx.push_inst(inst!(Read, op operand.clone(), op src.clone()));
@@ -53,9 +57,12 @@ impl Compilable for Dereference {
     }
 }
 
-fn deref_type(range: RangeInclusive<usize>, ty: &CeriumType) -> CompilerResult<CeriumType> {
+fn deref_type(
+    range: RangeInclusive<usize>,
+    ty: &PraseodymiumType,
+) -> CompilerResult<PraseodymiumType> {
     match ty {
-        CeriumType::Reference(inner) => Ok((**inner).clone()),
+        PraseodymiumType::Reference(inner) => Ok((**inner).clone()),
         _ => Err(ValueNotDereferenceable {
             range,
             r#type: ty.clone(),

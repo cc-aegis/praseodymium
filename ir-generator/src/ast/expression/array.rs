@@ -1,10 +1,10 @@
 use crate::ast::compilation::context::Context;
 use crate::ast::compilation::{Compilable, ConstCompilable, ConstContext};
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
-use crate::ast::{CeriumType, Expression};
+use crate::ast::{Expression, PraseodymiumType};
 use crate::error::CompilerResult;
 use crate::ranged::Ranged;
-use chasm_ir::Operand;
+use ir::Operand;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Array {
@@ -15,7 +15,7 @@ impl Compilable for Array {
     fn compile(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         todo!("can only be const")
     }
@@ -23,7 +23,7 @@ impl Compilable for Array {
     fn compile_mut(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         todo!("can only be const")
     }
@@ -32,13 +32,20 @@ impl Compilable for Array {
         todo!("can only be const")
     }
 
-    fn compile_into(&self, _ctx: &mut Context, _operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        _ctx: &mut Context,
+        _operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         todo!("can only be const")
     }
 }
 
 impl ConstCompilable for Array {
-    fn compile_const(&self, _ctx: &mut ConstContext) -> CompilerResult<(Operand, CeriumType)> {
+    fn compile_const(
+        &self,
+        _ctx: &mut ConstContext,
+    ) -> CompilerResult<(Operand, PraseodymiumType)> {
         todo!("can only be ref")
     }
 }

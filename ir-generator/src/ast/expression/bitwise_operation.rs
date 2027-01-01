@@ -1,10 +1,10 @@
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::optimize::{OptimizeExpression, OptimizeRangedExpression};
-use crate::ast::{CeriumType, Expression};
+use crate::ast::{Expression, PraseodymiumType};
 use crate::error::{CompilerResult, IncompatibleBitwiseOperationTypes};
 use crate::ranged::Ranged;
-use chasm_ir::{Instruction, Operand, TwoOpOpcode};
+use ir::{Instruction, Operand, TwoOpOpcode};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BitwiseOperation {
@@ -38,7 +38,7 @@ impl Compilable for BitwiseOperation {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.compile_mut(ctx, then)
     }
@@ -46,11 +46,11 @@ impl Compilable for BitwiseOperation {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         ctx.scope(|ctx| {
             let uuid = ctx.uuid();
-            let lhs_op = ctx.push_var(uuid.clone(), CeriumType::U16);
+            let lhs_op = ctx.push_var(uuid.clone(), PraseodymiumType::U16);
             let lhs_type = self.compile_into(ctx, &lhs_op)?;
             then(&lhs_op, &lhs_type, ctx)
         })
@@ -61,10 +61,14 @@ impl Compilable for BitwiseOperation {
         self.rhs.compile_unit(ctx)
     }
 
-    fn compile_into(&self, ctx: &mut Context, lhs_op: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        lhs_op: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         let lhs_type = self.lhs.compile_into(ctx, lhs_op)?;
         self.rhs.compile(ctx, &mut |rhs_op, rhs_type, ctx| {
-            if lhs_type != CeriumType::U16 || *rhs_type != CeriumType::U16 {
+            if lhs_type != PraseodymiumType::U16 || *rhs_type != PraseodymiumType::U16 {
                 Err(IncompatibleBitwiseOperationTypes {
                     lhs: (self.lhs.0.clone(), lhs_type.clone()),
                     rhs: (self.rhs.0.clone(), rhs_type.clone()),
@@ -74,7 +78,7 @@ impl Compilable for BitwiseOperation {
             ctx.push_inst(Instruction::TwoOp(opcode, lhs_op.clone(), rhs_op.clone()));
             Ok(())
         })?;
-        Ok(CeriumType::U16)
+        Ok(PraseodymiumType::U16)
     }
 }
 

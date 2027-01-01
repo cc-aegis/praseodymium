@@ -1,4 +1,4 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::ast::compilation::context::Context;
 use crate::ast::compilation::{Compilable, ConstCompilable, ConstContext};
 use crate::ast::dereference::Dereference;
@@ -28,7 +28,7 @@ use crate::ast::struct_initialization::StructInitialization;
 use crate::ast::turbofish::Turbofish;
 use crate::ast::unary_operation::UnaryOperation;
 use crate::error::CompilerResult;
-use chasm_ir::Operand;
+use ir::Operand;
 
 pub mod array;
 pub mod array_indexation;
@@ -97,7 +97,7 @@ impl Compilable for Expression {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         match self {
             Expression::Variable(variable) => variable.compile(ctx, then),
@@ -132,7 +132,7 @@ impl Compilable for Expression {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         match self {
             Expression::Variable(variable) => variable.compile_mut(ctx, then),
@@ -199,7 +199,11 @@ impl Compilable for Expression {
         }
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         match self {
             Expression::Variable(variable) => variable.compile_into(ctx, operand),
             Expression::Constant(constant) => constant.compile_into(ctx, operand),
@@ -242,7 +246,7 @@ impl Compilable for Expression {
 }
 
 impl ConstCompilable for Expression {
-    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, CeriumType)> {
+    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, PraseodymiumType)> {
         match self {
             Expression::Constant(constant) => constant.compile_const(ctx),
             Expression::Reference(reference) => reference.compile_const(ctx),

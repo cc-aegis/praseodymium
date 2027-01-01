@@ -1,4 +1,4 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::error::{CompilerError, FormatError};
 use crate::ranged::Ranged;
 use std::borrow::Cow;
@@ -6,8 +6,8 @@ use std::ops::RangeInclusive;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct TypeAliasHasDifferentSize {
-    pub source: Ranged<CeriumType>,
-    pub target: Ranged<CeriumType>,
+    pub source: Ranged<PraseodymiumType>,
+    pub target: Ranged<PraseodymiumType>,
 }
 
 impl From<TypeAliasHasDifferentSize> for CompilerError {

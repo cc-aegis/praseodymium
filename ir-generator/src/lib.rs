@@ -4,7 +4,7 @@
 use crate::error::CompilerResult;
 use crate::lexer::Lexer;
 use crate::parser::Parser;
-use chasm_ir::Section;
+use ir::Section;
 
 mod ast;
 pub mod error;

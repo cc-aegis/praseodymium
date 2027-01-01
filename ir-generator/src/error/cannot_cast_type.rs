@@ -1,4 +1,4 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::error::{CompilerError, FormatError};
 use crate::ranged::Ranged;
 use std::borrow::Cow;
@@ -6,8 +6,8 @@ use std::ops::RangeInclusive;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct CannotCastType {
-    pub from: Ranged<CeriumType>,
-    pub to: Ranged<CeriumType>,
+    pub from: Ranged<PraseodymiumType>,
+    pub to: Ranged<PraseodymiumType>,
 }
 
 impl From<CannotCastType> for CompilerError {

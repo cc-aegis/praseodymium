@@ -1,11 +1,11 @@
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
-use crate::ast::{CeriumType, Expression, Qualifier};
+use crate::ast::{Expression, PraseodymiumType, Qualifier};
 use crate::error::CompilerResult;
 use crate::ranged::Ranged;
 use crate::unprocessable_unit;
-use chasm_ir::{Operand, inst};
+use ir::{Operand, inst};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct CompilerMacro {
@@ -17,7 +17,7 @@ impl Compilable for CompilerMacro {
     fn compile(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         unprocessable_unit!()
     }
@@ -25,7 +25,7 @@ impl Compilable for CompilerMacro {
     fn compile_mut(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         unprocessable_unit!()
     }
@@ -61,7 +61,11 @@ impl Compilable for CompilerMacro {
         }
     }
 
-    fn compile_into(&self, _ctx: &mut Context, _operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        _ctx: &mut Context,
+        _operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         unprocessable_unit!()
     }
 }

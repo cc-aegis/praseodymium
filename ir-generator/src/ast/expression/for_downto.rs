@@ -1,4 +1,4 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::Expression;
@@ -7,7 +7,7 @@ use crate::ast::qualifier::Qualifier;
 use crate::error::{CompilerResult, CouldNotResolveVariable, InvalidCounterType};
 use crate::ranged::Ranged;
 use crate::unprocessable_unit;
-use chasm_ir::{Instruction, Operand, inst};
+use ir::{Instruction, Operand, inst};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ForDownTo {
@@ -20,7 +20,7 @@ impl Compilable for ForDownTo {
     fn compile(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         unprocessable_unit!()
     }
@@ -28,7 +28,7 @@ impl Compilable for ForDownTo {
     fn compile_mut(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         unprocessable_unit!()
     }
@@ -49,7 +49,9 @@ impl Compilable for ForDownTo {
             None => Err(CouldNotResolveVariable {
                 name: self.counter.clone(),
             })?,
-            Some(CeriumType::I16 | CeriumType::U16 | CeriumType::Reference(_)) => {}
+            Some(
+                PraseodymiumType::I16 | PraseodymiumType::U16 | PraseodymiumType::Reference(_),
+            ) => {}
             Some(encountered) => Err(InvalidCounterType {
                 range: self.counter.0.clone(),
                 encountered: encountered.clone(),
@@ -70,7 +72,11 @@ impl Compilable for ForDownTo {
         })
     }
 
-    fn compile_into(&self, _ctx: &mut Context, _operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        _ctx: &mut Context,
+        _operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         unprocessable_unit!()
     }
 }

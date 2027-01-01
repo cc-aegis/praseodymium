@@ -1,6 +1,6 @@
-use crate::ast::{CeriumType, Qualifier};
+use crate::ast::{PraseodymiumType, Qualifier};
 use crate::error::CompilerResult;
-use chasm_ir::{Instruction, Operand};
+use ir::{Instruction, Operand};
 use random_word::Lang;
 use std::cmp::PartialEq;
 use std::collections::HashMap;
@@ -8,13 +8,13 @@ use std::collections::HashMap;
 #[derive(Debug, Clone, PartialEq)]
 enum VarConfig {
     Scope,
-    Var(Qualifier, CeriumType),
-    Param(Qualifier, CeriumType),
-    Result(Qualifier, CeriumType),
+    Var(Qualifier, PraseodymiumType),
+    Param(Qualifier, PraseodymiumType),
+    Result(Qualifier, PraseodymiumType),
 }
 
 impl VarConfig {
-    fn as_pair(&self) -> Option<(&Qualifier, &CeriumType)> {
+    fn as_pair(&self) -> Option<(&Qualifier, &PraseodymiumType)> {
         match self {
             VarConfig::Scope => None,
             VarConfig::Var(name, r#type)
@@ -23,7 +23,7 @@ impl VarConfig {
         }
     }
 
-    fn as_pair_mut(&mut self) -> Option<(&mut Qualifier, &mut CeriumType)> {
+    fn as_pair_mut(&mut self) -> Option<(&mut Qualifier, &mut PraseodymiumType)> {
         match self {
             VarConfig::Scope => None,
             VarConfig::Var(name, r#type)
@@ -35,20 +35,20 @@ impl VarConfig {
 
 #[derive(Debug, Clone)]
 pub struct Context<'a> {
-    globals: HashMap<Qualifier, CeriumType>,
-    attributes: HashMap<Qualifier, CeriumType>,
-    structs: &'a HashMap<Qualifier, Vec<(Qualifier, CeriumType)>>,
+    globals: HashMap<Qualifier, PraseodymiumType>,
+    attributes: HashMap<Qualifier, PraseodymiumType>,
+    structs: &'a HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>>,
     vars: Vec<(VarConfig, Vec<Instruction>)>,
     counter: usize,
 }
 
-// TODO: Context::sizeof instead of CeriumType::size
+// TODO: Context::sizeof instead of PraseodymiumType::size
 
 impl Context<'_> {
     pub fn new(
-        globals: HashMap<Qualifier, CeriumType>,
-        attributes: HashMap<Qualifier, CeriumType>,
-        structs: &HashMap<Qualifier, Vec<(Qualifier, CeriumType)>>,
+        globals: HashMap<Qualifier, PraseodymiumType>,
+        attributes: HashMap<Qualifier, PraseodymiumType>,
+        structs: &HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>>,
     ) -> Context<'_> {
         Context {
             globals,
@@ -60,7 +60,7 @@ impl Context<'_> {
         }
     }
 
-    pub fn lookup(&self, name: &Qualifier) -> Option<&CeriumType> {
+    pub fn lookup(&self, name: &Qualifier) -> Option<&PraseodymiumType> {
         self.vars
             .iter()
             .rev()
@@ -71,7 +71,7 @@ impl Context<'_> {
             .or_else(|| self.globals.get(name))
     }
 
-    pub fn change_type(&mut self, name: &Qualifier, r#type: CeriumType) -> Option<()> {
+    pub fn change_type(&mut self, name: &Qualifier, r#type: PraseodymiumType) -> Option<()> {
         self.vars
             .iter_mut()
             .flat_map(|(config, _)| config.as_pair_mut())
@@ -85,7 +85,7 @@ impl Context<'_> {
         &mut self,
         struct_type: &Qualifier,
         field_name: &Qualifier,
-    ) -> Option<(usize, CeriumType)> {
+    ) -> Option<(usize, PraseodymiumType)> {
         self.structs()
             .get(struct_type)?
             .iter()
@@ -111,21 +111,21 @@ impl Context<'_> {
         format!("u_{0:X}", rand::random::<u128>())
     }
 
-    pub fn push_var(&mut self, name: impl Into<Qualifier>, r#type: CeriumType) -> Operand {
+    pub fn push_var(&mut self, name: impl Into<Qualifier>, r#type: PraseodymiumType) -> Operand {
         let name = name.into();
         self.vars
             .push((VarConfig::Var(name.clone(), r#type), Vec::new()));
         Operand::Variable(name.to_string())
     }
 
-    pub fn push_param(&mut self, name: impl Into<Qualifier>, r#type: CeriumType) -> Operand {
+    pub fn push_param(&mut self, name: impl Into<Qualifier>, r#type: PraseodymiumType) -> Operand {
         let name = name.into();
         self.vars
             .push((VarConfig::Param(name.clone(), r#type), Vec::new()));
         Operand::Variable(name.to_string())
     }
 
-    pub fn push_result(&mut self, name: impl Into<Qualifier>, r#type: CeriumType) -> Operand {
+    pub fn push_result(&mut self, name: impl Into<Qualifier>, r#type: PraseodymiumType) -> Operand {
         let name = name.into();
         self.vars
             .push((VarConfig::Result(name.clone(), r#type), Vec::new()));
@@ -200,7 +200,7 @@ impl Context<'_> {
         unreachable!()
     }
 
-    pub fn structs(&self) -> &HashMap<Qualifier, Vec<(Qualifier, CeriumType)>> {
+    pub fn structs(&self) -> &HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>> {
         self.structs
     }
 }

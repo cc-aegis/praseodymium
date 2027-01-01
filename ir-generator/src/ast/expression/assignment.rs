@@ -4,14 +4,14 @@ use crate::ast::dereference::Dereference;
 use crate::ast::expression::Expression;
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
 use crate::ast::field_access::FieldAccess;
-use crate::ast::{ArrayIndexation, CeriumType};
+use crate::ast::{ArrayIndexation, PraseodymiumType};
 use crate::error::{
     CannotReadFieldsOnType, CompilerResult, CouldNotResolveField, IndexMustBeInteger,
     MismatchedAssignmentType, ValueNotDereferenceable,
 };
 use crate::ranged::Ranged;
 use crate::unprocessable_unit;
-use chasm_ir::{Operand, inst};
+use ir::{Operand, inst};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Assignment {
@@ -38,7 +38,7 @@ impl Compilable for Assignment {
     fn compile(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         unprocessable_unit!()
     }
@@ -46,7 +46,7 @@ impl Compilable for Assignment {
     fn compile_mut(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         unprocessable_unit!()
     }
@@ -72,7 +72,7 @@ impl Compilable for Assignment {
                         inner: (ref_range, reference),
                     } = reference.as_ref();
                     reference.compile(ctx, &mut |var_op, var_type, ctx| {
-                        let CeriumType::Reference(var_type) = var_type else {
+                        let PraseodymiumType::Reference(var_type) = var_type else {
                             Err(ValueNotDereferenceable {
                                 range: ref_range.clone(),
                                 r#type: var_type.clone(),
@@ -91,7 +91,7 @@ impl Compilable for Assignment {
                 Expression::ArrayIndexation(box ArrayIndexation { array, index }) => {
                     array.1.compile_mut(ctx, &mut |arr_op, arr_type, ctx| {
                         index.1.compile(ctx, &mut |idx_op, idx_type, ctx| {
-                            let (CeriumType::I16 | CeriumType::U16) = idx_type else {
+                            let (PraseodymiumType::I16 | PraseodymiumType::U16) = idx_type else {
                                 Err(IndexMustBeInteger {
                                     range: index.0.clone(),
                                     encountered: idx_type.clone(),
@@ -99,7 +99,7 @@ impl Compilable for Assignment {
                             };
                             ctx.push_inst(inst!(Add, op arr_op.clone(), op idx_op.clone()));
                             self.source.1.compile(ctx, &mut |val_op, val_type, ctx| {
-                                let CeriumType::Reference(var_type) = arr_type else {
+                                let PraseodymiumType::Reference(var_type) = arr_type else {
                                     Err(ValueNotDereferenceable {
                                         range: array.0.clone(),
                                         r#type: arr_type.clone(),
@@ -125,7 +125,7 @@ impl Compilable for Assignment {
                 Expression::FieldAccess(box FieldAccess { structure, field }) => structure
                     .1
                     .compile_mut(ctx, &mut |struct_op, struct_type, ctx| {
-                        let CeriumType::Reference(box CeriumType::Struct(struct_type)) =
+                        let PraseodymiumType::Reference(box PraseodymiumType::Struct(struct_type)) =
                             struct_type
                         else {
                             Err(CannotReadFieldsOnType {
@@ -136,7 +136,7 @@ impl Compilable for Assignment {
                         let (offset, field_type) = ctx
                             .field_offset_and_type(struct_type, &field.1)
                             .ok_or_else(|| CouldNotResolveField {
-                                maybe_struct_type: CeriumType::Struct(struct_type.clone()),
+                                maybe_struct_type: PraseodymiumType::Struct(struct_type.clone()),
                                 name: field.clone(),
                             })?;
                         ctx.push_inst(inst!(Add, op struct_op.clone(), val offset as u16));
@@ -157,7 +157,11 @@ impl Compilable for Assignment {
             })
     }
 
-    fn compile_into(&self, _ctx: &mut Context, _operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        _ctx: &mut Context,
+        _operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         unprocessable_unit!()
     }
 }

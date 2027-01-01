@@ -1,10 +1,10 @@
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::optimize::OptimizeExpression;
-use crate::ast::{CeriumType, Expression};
+use crate::ast::{Expression, PraseodymiumType};
 use crate::error::CompilerResult;
 use crate::ranged::Ranged;
-use chasm_ir::Operand;
+use ir::Operand;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct StringConstant {
@@ -15,7 +15,7 @@ impl Compilable for StringConstant {
     fn compile(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         todo!()
     }
@@ -23,7 +23,7 @@ impl Compilable for StringConstant {
     fn compile_mut(
         &self,
         _ctx: &mut Context,
-        _then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        _then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         todo!()
     }
@@ -32,7 +32,11 @@ impl Compilable for StringConstant {
         todo!()
     }
 
-    fn compile_into(&self, _ctx: &mut Context, _operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        _ctx: &mut Context,
+        _operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         todo!()
     }
 }

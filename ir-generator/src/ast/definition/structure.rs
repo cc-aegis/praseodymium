@@ -1,14 +1,14 @@
-use crate::ast::{CeriumType, Qualifier};
+use crate::ast::{PraseodymiumType, Qualifier};
 use crate::ranged::Ranged;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Structure {
     pub name: Ranged<Qualifier>,
-    pub attributes: Vec<(Ranged<Qualifier>, Ranged<CeriumType>)>,
+    pub attributes: Vec<(Ranged<Qualifier>, Ranged<PraseodymiumType>)>,
 }
 
 impl Structure {
-    pub fn signature(&self) -> (Qualifier, Vec<(Qualifier, CeriumType)>) {
+    pub fn signature(&self) -> (Qualifier, Vec<(Qualifier, PraseodymiumType)>) {
         let name = self.name.1.clone();
         let attributes = self
             .attributes

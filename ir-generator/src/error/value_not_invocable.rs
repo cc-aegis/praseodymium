@@ -1,4 +1,4 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::error::{CompilerError, FormatError};
 use std::borrow::Cow;
 use std::ops::RangeInclusive;
@@ -6,7 +6,7 @@ use std::ops::RangeInclusive;
 #[derive(Clone, Debug, PartialEq)]
 pub struct ValueNotInvocable {
     pub range: RangeInclusive<usize>,
-    pub r#type: CeriumType,
+    pub r#type: PraseodymiumType,
 }
 
 impl From<ValueNotInvocable> for CompilerError {

@@ -3,12 +3,12 @@ use crate::ast::compilation::{Compilable, ConstCompilable, ConstContext};
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
 use crate::ast::expression::string_constant::StringConstant;
 use crate::ast::struct_initialization::StructInitialization;
-use crate::ast::{Array, CeriumType, Expression};
+use crate::ast::{Array, Expression, PraseodymiumType};
 use crate::error::{
     CompilerResult, CouldNotResolveType, FalseFieldType, UnassignedField, ValueNotReferenceable,
 };
 use crate::ranged::Ranged;
-use chasm_ir::{Instruction, Operand};
+use ir::{Instruction, Operand};
 use std::mem::MaybeUninit;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -20,7 +20,7 @@ impl Compilable for Reference {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.compile_mut(ctx, then)
     }
@@ -28,7 +28,7 @@ impl Compilable for Reference {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.inner.1.compile(ctx, &mut |op, r#type, ctx| {
             ctx.scope(|ctx| {
@@ -37,7 +37,7 @@ impl Compilable for Reference {
                         range: self.inner.0.clone(),
                     })?
                 };
-                let result_type = CeriumType::Reference(Box::new(r#type.clone()));
+                let result_type = PraseodymiumType::Reference(Box::new(r#type.clone()));
                 let uuid = ctx.uuid();
                 let new_op = ctx.push_var(uuid.clone(), result_type.clone());
                 ctx.push_inst(Instruction::Reference(new_op.clone(), variable.clone()));
@@ -50,7 +50,11 @@ impl Compilable for Reference {
         self.inner.1.compile_unit(ctx)
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         let mut result_type = MaybeUninit::uninit();
         self.inner.1.compile(ctx, &mut |op, r#type, ctx| {
             let Operand::Variable(variable) = op else {
@@ -62,14 +66,14 @@ impl Compilable for Reference {
             result_type = MaybeUninit::new(r#type.clone());
             Ok(())
         })?;
-        Ok(CeriumType::Reference(Box::new(unsafe {
+        Ok(PraseodymiumType::Reference(Box::new(unsafe {
             result_type.assume_init()
         })))
     }
 }
 
 impl ConstCompilable for Reference {
-    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, CeriumType)> {
+    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, PraseodymiumType)> {
         let (ops, r#type) = match &self.inner.1 {
             Expression::Array(box Array { elements }) => {
                 let (ops, types) = elements
@@ -103,7 +107,7 @@ impl ConstCompilable for Reference {
                     .chars()
                     .map(|c| Operand::Constant(c as u16))
                     .collect::<Vec<_>>();
-                (ops, CeriumType::Char)
+                (ops, PraseodymiumType::Char)
             }
             Expression::StructInitialization(box StructInitialization { name, fields }) => {
                 let struct_fields = ctx
@@ -131,7 +135,7 @@ impl ConstCompilable for Reference {
                     }
                     words.push(op);
                 }
-                (words, CeriumType::Struct(name.1.clone()))
+                (words, PraseodymiumType::Struct(name.1.clone()))
             }
             expression => {
                 let (op, r#type) = expression.compile_const(ctx)?;
@@ -139,7 +143,7 @@ impl ConstCompilable for Reference {
             }
         };
         let uuid = ctx.push_section(vec![Instruction::RawWords(ops)]);
-        Ok((uuid, CeriumType::Reference(Box::new(r#type))))
+        Ok((uuid, PraseodymiumType::Reference(Box::new(r#type))))
     }
 }
 

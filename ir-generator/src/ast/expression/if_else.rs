@@ -2,10 +2,10 @@ use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::optimize::{OptimizeExpression, OptimizeRangedExpression};
 use crate::ast::scope::peek_scope_rec;
-use crate::ast::{CeriumType, Expression, Qualifier};
+use crate::ast::{Expression, PraseodymiumType, Qualifier};
 use crate::error::{CompilerResult, ConditionMustBeBool, MismatchedBranchTypes};
 use crate::ranged::Ranged;
-use chasm_ir::{Instruction, Operand, inst};
+use ir::{Instruction, Operand, inst};
 use std::ops::Add;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -25,7 +25,7 @@ impl Compilable for IfElse {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.compile_mut(ctx, then)
     }
@@ -33,11 +33,11 @@ impl Compilable for IfElse {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         ctx.scope(|ctx| {
             let uuid = ctx.uuid();
-            let op = ctx.push_var(uuid.clone(), CeriumType::Undefined(1));
+            let op = ctx.push_var(uuid.clone(), PraseodymiumType::Undefined(1));
             let r#type = self.compile_into(ctx, &op)?;
             ctx.change_type(&Qualifier::from(uuid.clone()), r#type.clone());
             then(&op, &r#type, ctx)
@@ -57,7 +57,7 @@ impl Compilable for IfElse {
         let else_label = ctx.label();
         let end_label = ctx.label();
         self.condition.compile(ctx, &mut |op, r#type, ctx| {
-            if *r#type != CeriumType::Bool {
+            if *r#type != PraseodymiumType::Bool {
                 Err(ConditionMustBeBool {
                     condition_range: self.condition.0.clone(),
                     encountered_type: r#type.clone(),
@@ -78,11 +78,15 @@ impl Compilable for IfElse {
         Ok(())
     }
 
-    fn compile_into(&self, ctx: &mut Context, target: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        target: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         let else_label = ctx.label();
         let end_label = ctx.label();
         self.condition.compile(ctx, &mut |op, r#type, ctx| {
-            if *r#type != CeriumType::Bool {
+            if *r#type != PraseodymiumType::Bool {
                 Err(ConditionMustBeBool {
                     condition_range: self.condition.0.clone(),
                     encountered_type: r#type.clone(),
@@ -100,7 +104,7 @@ impl Compilable for IfElse {
             else_type
         } else {
             ctx.push_inst(Instruction::Sublabel(else_label));
-            CeriumType::Undefined(0)
+            PraseodymiumType::Undefined(0)
         };
         if if_type != else_type {
             let else_range = match &self.else_body {

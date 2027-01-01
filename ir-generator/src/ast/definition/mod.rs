@@ -5,7 +5,7 @@ mod structure;
 pub use crate::ast::definition::constant::Constant;
 pub use crate::ast::definition::function::Function;
 pub use crate::ast::definition::structure::Structure;
-use crate::ast::{CeriumType, Qualifier};
+use crate::ast::{PraseodymiumType, Qualifier};
 use crate::error::CompilerResult;
 use std::collections::HashMap;
 
@@ -17,7 +17,7 @@ pub enum Definition {
 }
 
 impl Definition {
-    pub fn as_global(&self) -> Option<(Qualifier, CeriumType)> {
+    pub fn as_global(&self) -> Option<(Qualifier, PraseodymiumType)> {
         match self {
             Definition::Function(function) => Some((function.name.1.clone(), function.signature())),
             Definition::Constant(constant) => {
@@ -27,7 +27,7 @@ impl Definition {
         }
     }
 
-    pub fn as_struct(&self) -> Option<(Qualifier, Vec<(Qualifier, CeriumType)>)> {
+    pub fn as_struct(&self) -> Option<(Qualifier, Vec<(Qualifier, PraseodymiumType)>)> {
         match self {
             Definition::Structure(structure) => Some(structure.signature()),
             _ => None,
@@ -36,9 +36,9 @@ impl Definition {
 
     pub fn compile(
         &self,
-        globals: &HashMap<Qualifier, CeriumType>,
-        structs: &HashMap<Qualifier, Vec<(Qualifier, CeriumType)>>,
-    ) -> CompilerResult<Vec<chasm_ir::Section>> {
+        globals: &HashMap<Qualifier, PraseodymiumType>,
+        structs: &HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>>,
+    ) -> CompilerResult<Vec<ir::Section>> {
         match self {
             Definition::Function(function) => function.compile(globals, structs),
             Definition::Constant(constant) => constant.compile(globals, structs),

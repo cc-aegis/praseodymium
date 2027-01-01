@@ -1,4 +1,4 @@
-use crate::ast::{CeriumType, Qualifier};
+use crate::ast::{PraseodymiumType, Qualifier};
 use crate::error::{CompilerError, FormatError};
 use crate::ranged::Ranged;
 use std::borrow::Cow;
@@ -6,7 +6,7 @@ use std::ops::RangeInclusive;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct CouldNotResolveField {
-    pub maybe_struct_type: CeriumType,
+    pub maybe_struct_type: PraseodymiumType,
     pub name: Ranged<Qualifier>,
 }
 

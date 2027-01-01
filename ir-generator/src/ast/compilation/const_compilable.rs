@@ -1,23 +1,23 @@
-use crate::ast::{CeriumType, Qualifier};
+use crate::ast::{PraseodymiumType, Qualifier};
 use crate::error::CompilerResult;
-use chasm_ir::{Instruction, Operand, Section};
+use ir::{Instruction, Operand, Section};
 use std::collections::HashMap;
 
 pub trait ConstCompilable {
     // TODO: return Vec<Operand> instead of Operand -> Reference::compile_const becomes less bs
-    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, CeriumType)>;
+    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, PraseodymiumType)>;
 }
 
 pub struct ConstContext<'a> {
-    globals: HashMap<Qualifier, CeriumType>,
-    structs: &'a HashMap<Qualifier, Vec<(Qualifier, CeriumType)>>,
+    globals: HashMap<Qualifier, PraseodymiumType>,
+    structs: &'a HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>>,
     sections: Vec<Section>,
 }
 
 impl<'a> ConstContext<'a> {
     pub fn new(
-        globals: HashMap<Qualifier, CeriumType>,
-        structs: &'a HashMap<Qualifier, Vec<(Qualifier, CeriumType)>>,
+        globals: HashMap<Qualifier, PraseodymiumType>,
+        structs: &'a HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>>,
     ) -> Self {
         ConstContext {
             globals,
@@ -40,15 +40,15 @@ impl<'a> ConstContext<'a> {
         self.sections
     }
 
-    pub fn lookup(&self, name: &Qualifier) -> Option<&CeriumType> {
+    pub fn lookup(&self, name: &Qualifier) -> Option<&PraseodymiumType> {
         self.globals.get(name)
     }
 
-    pub fn lookup_struct(&self, name: &Qualifier) -> Option<&Vec<(Qualifier, CeriumType)>> {
+    pub fn lookup_struct(&self, name: &Qualifier) -> Option<&Vec<(Qualifier, PraseodymiumType)>> {
         self.structs.get(name)
     }
 
-    pub fn sizeof(&self, r#type: &CeriumType) -> CompilerResult<usize> {
+    pub fn sizeof(&self, r#type: &PraseodymiumType) -> CompilerResult<usize> {
         r#type.size(self.structs)
     }
 }

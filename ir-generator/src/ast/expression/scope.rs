@@ -1,11 +1,11 @@
-use crate::ast::CeriumType;
+use crate::ast::PraseodymiumType;
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::Expression;
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
 use crate::error::{CompilerResult, UnprocessableUnit};
 use crate::ranged::Ranged;
-use chasm_ir::Operand;
+use ir::Operand;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Scope {
@@ -30,7 +30,7 @@ impl Compilable for Scope {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         ctx.scope(|ctx| {
             for (_, statement) in &self.statements {
@@ -47,7 +47,7 @@ impl Compilable for Scope {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         ctx.scope(|ctx| {
             for (_, statement) in &self.statements {
@@ -73,7 +73,11 @@ impl Compilable for Scope {
         })
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         ctx.scope(|ctx| {
             for (_, statement) in &self.statements {
                 statement.compile_unit(ctx)?;

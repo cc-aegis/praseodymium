@@ -1,4 +1,4 @@
-use crate::ast::{CeriumType, Qualifier};
+use crate::ast::{PraseodymiumType, Qualifier};
 use crate::error::{CompilerError, FormatError};
 use crate::ranged::Ranged;
 use std::borrow::Cow;
@@ -7,8 +7,8 @@ use std::ops::RangeInclusive;
 #[derive(Clone, Debug, PartialEq)]
 pub struct FalseFieldType {
     pub field: Ranged<Qualifier>,
-    pub expected: CeriumType,
-    pub actual: CeriumType,
+    pub expected: PraseodymiumType,
+    pub actual: PraseodymiumType,
 }
 
 impl From<FalseFieldType> for CompilerError {

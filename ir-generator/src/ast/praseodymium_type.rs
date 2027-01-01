@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::fmt::{Display, Formatter};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum CeriumType {
+pub enum PraseodymiumType {
     // /// used for implicit types; will cause error if not resolved in ast optimization step
     // Unknown,
     I16,
@@ -12,9 +12,13 @@ pub enum CeriumType {
     F16,
     Bool,
     Char,
-    Reference(Box<CeriumType>),
-    Function(Vec<CeriumType>, Option<Box<CeriumType>>),
-    GenericFunction(Vec<Qualifier>, Vec<CeriumType>, Option<Box<CeriumType>>),
+    Reference(Box<PraseodymiumType>),
+    Function(Vec<PraseodymiumType>, Option<Box<PraseodymiumType>>),
+    GenericFunction(
+        Vec<Qualifier>,
+        Vec<PraseodymiumType>,
+        Option<Box<PraseodymiumType>>,
+    ),
     Struct(Qualifier),
     /// is subtype of every other type
     /// allows implicit conversion for nullptr
@@ -23,22 +27,22 @@ pub enum CeriumType {
     // TODO: make size for any and undefined Option<usize>; default is None; None can be still be used behind pointers
 }
 
-impl Display for CeriumType {
+impl Display for PraseodymiumType {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            CeriumType::I16 => write!(f, "i16"),
-            CeriumType::U16 => write!(f, "u16"),
-            CeriumType::F16 => write!(f, "f16"),
-            CeriumType::Bool => write!(f, "bool"),
-            CeriumType::Char => write!(f, "char"),
-            CeriumType::Reference(inner) => write!(f, "&{inner}"),
-            CeriumType::Function(params, result) => {
+            PraseodymiumType::I16 => write!(f, "i16"),
+            PraseodymiumType::U16 => write!(f, "u16"),
+            PraseodymiumType::F16 => write!(f, "f16"),
+            PraseodymiumType::Bool => write!(f, "bool"),
+            PraseodymiumType::Char => write!(f, "char"),
+            PraseodymiumType::Reference(inner) => write!(f, "&{inner}"),
+            PraseodymiumType::Function(params, result) => {
                 write!(
                     f,
                     "fn({0})",
                     params
                         .iter()
-                        .map(CeriumType::to_string)
+                        .map(PraseodymiumType::to_string)
                         .collect::<Vec<_>>()
                         .join(", ")
                 )?;
@@ -47,7 +51,7 @@ impl Display for CeriumType {
                     None => Ok(()),
                 }
             }
-            CeriumType::GenericFunction(generics, params, result) => {
+            PraseodymiumType::GenericFunction(generics, params, result) => {
                 write!(
                     f,
                     "fn<{0}>({1})",
@@ -58,7 +62,7 @@ impl Display for CeriumType {
                         .join(", "),
                     params
                         .iter()
-                        .map(CeriumType::to_string)
+                        .map(PraseodymiumType::to_string)
                         .collect::<Vec<_>>()
                         .join(", "),
                 )?;
@@ -67,52 +71,52 @@ impl Display for CeriumType {
                     None => Ok(()),
                 }
             }
-            CeriumType::Struct(name) => write!(f, "{name}"),
+            PraseodymiumType::Struct(name) => write!(f, "{name}"),
             // TODO: SpecifiedStruct
-            CeriumType::Undefined(size) => write!(f, "undefined[{size}]"),
-            CeriumType::Any(size) => write!(f, "any[{size}]"),
+            PraseodymiumType::Undefined(size) => write!(f, "undefined[{size}]"),
+            PraseodymiumType::Any(size) => write!(f, "any[{size}]"),
         }
     }
 }
 
 // TODO: Result -> Option
-impl CeriumType {
+impl PraseodymiumType {
     pub fn size(
         &self,
-        structs: &HashMap<Qualifier, Vec<(Qualifier, CeriumType)>>,
+        structs: &HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>>,
     ) -> CompilerResult<usize> {
         match self {
-            CeriumType::I16
-            | CeriumType::U16
-            | CeriumType::F16
-            | CeriumType::Bool
-            | CeriumType::Char
-            | CeriumType::Reference(_)
-            | CeriumType::Function(_, _)
-            | CeriumType::GenericFunction(_, _, _) => Ok(1),
-            CeriumType::Struct(name) => match structs.get(name) {
+            PraseodymiumType::I16
+            | PraseodymiumType::U16
+            | PraseodymiumType::F16
+            | PraseodymiumType::Bool
+            | PraseodymiumType::Char
+            | PraseodymiumType::Reference(_)
+            | PraseodymiumType::Function(_, _)
+            | PraseodymiumType::GenericFunction(_, _, _) => Ok(1),
+            PraseodymiumType::Struct(name) => match structs.get(name) {
                 Some(fields) => fields
                     .iter()
                     .map(|(_, field_type)| field_type.size(structs))
                     .sum(),
                 None => todo!(),
             },
-            CeriumType::Undefined(size) | CeriumType::Any(size) => Ok(*size),
+            PraseodymiumType::Undefined(size) | PraseodymiumType::Any(size) => Ok(*size),
         }
     }
 
     // TODO: generic functions
     pub fn is_subtype_of(
         &self,
-        other: &CeriumType,
-        structs: &HashMap<Qualifier, Vec<(Qualifier, CeriumType)>>,
+        other: &PraseodymiumType,
+        structs: &HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>>,
     ) -> CompilerResult<bool> {
         match (self, other) {
-            (CeriumType::U16, CeriumType::I16) => Ok(true),
-            (CeriumType::Undefined(size), rhs) => Ok(*size == rhs.size(structs)?),
-            (lhs, CeriumType::Any(size)) => Ok(lhs.size(structs)? == *size),
-            (CeriumType::Reference(box CeriumType::Undefined(_)), _) => Ok(true),
-            (CeriumType::Reference(lhs), CeriumType::Reference(rhs)) => {
+            (PraseodymiumType::U16, PraseodymiumType::I16) => Ok(true),
+            (PraseodymiumType::Undefined(size), rhs) => Ok(*size == rhs.size(structs)?),
+            (lhs, PraseodymiumType::Any(size)) => Ok(lhs.size(structs)? == *size),
+            (PraseodymiumType::Reference(box PraseodymiumType::Undefined(_)), _) => Ok(true),
+            (PraseodymiumType::Reference(lhs), PraseodymiumType::Reference(rhs)) => {
                 lhs.is_subtype_of(rhs.as_ref(), structs)
             }
             (lhs, rhs) => Ok(*lhs == *rhs),

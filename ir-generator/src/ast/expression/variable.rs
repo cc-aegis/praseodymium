@@ -2,10 +2,10 @@ use crate::ast::compilation::context::Context;
 use crate::ast::compilation::{Compilable, ConstCompilable, ConstContext};
 use crate::ast::expression::optimize::OptimizeExpression;
 use crate::ast::qualifier::Qualifier;
-use crate::ast::{CeriumType, Expression};
+use crate::ast::{Expression, PraseodymiumType};
 use crate::error::{CompilerResult, CouldNotResolveVariable};
 use crate::ranged::Ranged;
-use chasm_ir::{Operand, inst};
+use ir::{Operand, inst};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Variable {
@@ -16,7 +16,7 @@ impl Compilable for Variable {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         let op = Operand::Variable(self.name.1.to_string());
         let r#type = ctx
@@ -31,7 +31,7 @@ impl Compilable for Variable {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.compile(ctx, &mut |op, r#type, ctx| {
             ctx.scope(|ctx| {
@@ -47,7 +47,11 @@ impl Compilable for Variable {
         Ok(())
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         let op = Operand::Variable(self.name.1.to_string());
         let r#type = ctx
             .lookup(&self.name.1)
@@ -61,7 +65,7 @@ impl Compilable for Variable {
 }
 
 impl ConstCompilable for Variable {
-    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, CeriumType)> {
+    fn compile_const(&self, ctx: &mut ConstContext) -> CompilerResult<(Operand, PraseodymiumType)> {
         let r#type = ctx
             .lookup(&self.name.1)
             .ok_or_else(|| CouldNotResolveVariable {

@@ -1,25 +1,25 @@
-use crate::ast::cerium_type::CeriumType;
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::Expression;
 use crate::ast::optimize::OptimizeRangedExpression;
+use crate::ast::praseodymium_type::PraseodymiumType;
 use crate::ast::qualifier::Qualifier;
 use crate::error::{CompilerResult, FalseReturnType};
 use crate::ranged::Ranged;
-use chasm_ir::{Section, Words, inst};
+use ir::{Section, Words, inst};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Function {
     pub name: Ranged<Qualifier>,
     pub generics: Vec<Ranged<Qualifier>>,
-    pub parameters: Vec<(Ranged<Qualifier>, Ranged<CeriumType>)>,
-    pub return_type: Option<Ranged<CeriumType>>,
+    pub parameters: Vec<(Ranged<Qualifier>, Ranged<PraseodymiumType>)>,
+    pub return_type: Option<Ranged<PraseodymiumType>>,
     pub body: Ranged<Expression>,
 }
 
 impl Function {
-    pub fn signature(&self) -> CeriumType {
+    pub fn signature(&self) -> PraseodymiumType {
         let generics: Vec<_> = self
             .generics
             .iter()
@@ -35,29 +35,29 @@ impl Function {
             .as_ref()
             .map(|(_, r#type)| Box::new(r#type.clone()));
         let function = if self.generics.is_empty() {
-            CeriumType::Function(parameters, return_type)
+            PraseodymiumType::Function(parameters, return_type)
         } else {
-            CeriumType::GenericFunction(generics, parameters, return_type)
+            PraseodymiumType::GenericFunction(generics, parameters, return_type)
         };
-        CeriumType::Reference(Box::new(function))
+        PraseodymiumType::Reference(Box::new(function))
     }
 
-    // TODO: HashMap<Qualifier, CeriumType>, this is currently a hack
-    fn generics(&self) -> HashMap<Qualifier, Vec<(Qualifier, CeriumType)>> {
+    // TODO: HashMap<Qualifier, PraseodymiumType>, this is currently a hack
+    fn generics(&self) -> HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>> {
         self.generics
             .iter()
             .map(|(_, qualifier)| {
                 (
                     qualifier.clone(),
-                    vec![(Qualifier::new(vec![]), CeriumType::Undefined(1))],
+                    vec![(Qualifier::new(vec![]), PraseodymiumType::Undefined(1))],
                 )
             })
             .collect()
     }
 
-    fn chasm_signature(
+    fn ir_signature(
         &self,
-        structs: &HashMap<Qualifier, Vec<(Qualifier, CeriumType)>>,
+        structs: &HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>>,
     ) -> CompilerResult<(Words, Vec<(String, Words)>)> {
         let mut structs = structs.clone();
         structs.extend(self.generics());
@@ -76,8 +76,8 @@ impl Function {
 
     pub fn compile(
         &self,
-        globals: &HashMap<Qualifier, CeriumType>,
-        structs: &HashMap<Qualifier, Vec<(Qualifier, CeriumType)>>,
+        globals: &HashMap<Qualifier, PraseodymiumType>,
+        structs: &HashMap<Qualifier, Vec<(Qualifier, PraseodymiumType)>>,
     ) -> CompilerResult<Vec<Section>> {
         let mut structs = structs.clone();
         structs.extend(self.generics());
@@ -115,7 +115,7 @@ impl Function {
         let body = ctx.resolve()?; // TODO: ctx.section(|...| ...) instead
         Ok(vec![Section {
             name: self.name.1.to_string(),
-            signature: Some(self.chasm_signature(&structs)?),
+            signature: Some(self.ir_signature(&structs)?),
             body,
         }])
     }

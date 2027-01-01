@@ -33,7 +33,14 @@ dependencies = [
 [[package]]
 name = "amine-asm"
 version = "0.1.0"
-source = "git+https://github.com/CeriumProject/amine-asm.git#987e12835ed969a178c9d082165f1d25e1751814"
+
+[[package]]
+name = "backend"
+version = "0.1.0"
+dependencies = [
+ "amine-asm",
+ "ir",
+]
 
 [[package]]
 name = "block"
@@ -63,16 +70,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cerium"
-version = "0.1.0"
-dependencies = [
- "chasm-amine-backend",
- "chasm-ir",
- "clipboard",
- "ir-generator",
-]
-
-[[package]]
 name = "cfg-if"
 version = "1.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -88,20 +85,6 @@ dependencies = [
  "cpufeatures",
  "rand_core 0.10.1",
 ]
-
-[[package]]
-name = "chasm-amine-backend"
-version = "0.1.0"
-source = "git+https://github.com/CeriumProject/chasm-amine-backend.git#28c7d47988000e490d0ce30f7a2201ce2bc43ccf"
-dependencies = [
- "amine-asm",
- "chasm-ir",
-]
-
-[[package]]
-name = "chasm-ir"
-version = "0.1.0"
-source = "git+https://github.com/CeriumProject/chasm-ir.git#d722222d01ef3fb73562fa5208372334b9c46967"
 
 [[package]]
 name = "clipboard"
@@ -168,11 +151,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ir"
+version = "0.1.0"
+
+[[package]]
 name = "ir-generator"
 version = "0.1.0"
 dependencies = [
- "chasm-ir",
  "colored",
+ "ir",
  "rand 0.10.2",
  "random_word",
 ]
@@ -246,6 +233,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"
 dependencies = [
  "zerocopy",
+]
+
+[[package]]
+name = "praseodymium"
+version = "0.1.0"
+dependencies = [
+ "backend",
+ "clipboard",
+ "ir-generator",
 ]
 
 [[package]]

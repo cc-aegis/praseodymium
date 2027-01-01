@@ -1,10 +1,10 @@
 use crate::ast::compilation::Compilable;
 use crate::ast::compilation::context::Context;
 use crate::ast::expression::optimize::{OptimizeExpression, OptimizeRangedExpression};
-use crate::ast::{CeriumType, Expression, Qualifier};
+use crate::ast::{Expression, PraseodymiumType, Qualifier};
 use crate::error::{CannotReadFieldsOnType, CompilerResult, CouldNotResolveField};
 use crate::ranged::Ranged;
-use chasm_ir::{Operand, inst};
+use ir::{Operand, inst};
 use std::mem::MaybeUninit;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -17,7 +17,7 @@ impl Compilable for FieldAccess {
     fn compile(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.compile_mut(ctx, then)
     }
@@ -25,16 +25,16 @@ impl Compilable for FieldAccess {
     fn compile_mut(
         &self,
         ctx: &mut Context,
-        then: &mut dyn FnMut(&Operand, &CeriumType, &mut Context) -> CompilerResult<()>,
+        then: &mut dyn FnMut(&Operand, &PraseodymiumType, &mut Context) -> CompilerResult<()>,
     ) -> CompilerResult<()> {
         self.structure.1.compile(ctx, &mut |op, r#type, ctx| {
-            let CeriumType::Reference(struct_type) = r#type else {
+            let PraseodymiumType::Reference(struct_type) = r#type else {
                 Err(CannotReadFieldsOnType {
                     range: self.structure.0.clone(),
                     r#type: r#type.clone(),
                 })?
             };
-            let CeriumType::Struct(struct_name) = struct_type.as_ref() else {
+            let PraseodymiumType::Struct(struct_name) = struct_type.as_ref() else {
                 Err(CannotReadFieldsOnType {
                     range: self.structure.0.clone(),
                     r#type: r#type.clone(),
@@ -60,16 +60,20 @@ impl Compilable for FieldAccess {
         self.structure.1.compile_unit(ctx)
     }
 
-    fn compile_into(&self, ctx: &mut Context, operand: &Operand) -> CompilerResult<CeriumType> {
+    fn compile_into(
+        &self,
+        ctx: &mut Context,
+        operand: &Operand,
+    ) -> CompilerResult<PraseodymiumType> {
         let mut result = MaybeUninit::uninit();
         self.structure.1.compile(ctx, &mut |op, r#type, ctx| {
-            let CeriumType::Reference(struct_type) = r#type else {
+            let PraseodymiumType::Reference(struct_type) = r#type else {
                 Err(CannotReadFieldsOnType {
                     range: self.structure.0.clone(),
                     r#type: r#type.clone(),
                 })?
             };
-            let CeriumType::Struct(struct_name) = struct_type.as_ref() else {
+            let PraseodymiumType::Struct(struct_name) = struct_type.as_ref() else {
                 Err(CannotReadFieldsOnType {
                     range: self.structure.0.clone(),
                     r#type: r#type.clone(),
